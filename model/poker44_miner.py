@@ -77,6 +77,10 @@ class MLMiner(BaseMinerNeuron):
         artifact_sha256 = _sha256_file(artifact_path)
         model_variant = str(meta.get("model_variant", MODEL_VARIANT))
         repo_url = os.environ.get("POKER44_MODEL_REPO_URL", "").strip()
+        # Pin the model card to the published commit. Branch refs move, and the
+        # "release" branch this used to name does not exist on the remotes (it
+        # 404s); repo_commit is exactly what a validator fetches.
+        card_ref = os.environ.get("POKER44_MODEL_REPO_COMMIT", "").strip()
         # implementation_files hashes ONLY published serving code, so the
         # manifest's implementation_sha256 is reproducible from this miner's
         # public repo (the trained weights + tuned meta are gitignored and are
@@ -98,8 +102,8 @@ class MLMiner(BaseMinerNeuron):
                 # No fallback repo: publishing someone else's repository would
                 # be a transparency violation. .env MUST provide the real one.
                 "repo_url": repo_url,
-                "model_card_url": (f"{repo_url}/blob/release/MODELCARD.md"
-                                   if repo_url else ""),
+                "model_card_url": (f"{repo_url}/blob/{card_ref}/MODELCARD.md"
+                                   if repo_url and card_ref else ""),
                 "artifact_filename": "model.pkl",
                 "artifact_sha256": artifact_sha256,
                 "notes": (f"[{model_variant}] Regularization-path logistic "

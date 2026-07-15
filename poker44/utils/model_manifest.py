@@ -29,10 +29,24 @@ def _parse_bool(value: str | None, *, default: bool = False) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "y", "on"}
 
 
-def _sha256_for_files(paths: Iterable[Path]) -> str:
+def _sha256_for_files(paths: Iterable[Path], *, root: Optional[Path] = None) -> str:
+    """Hash implementation files by repo-relative path + content.
+
+    The path label MUST be repo-relative. Mixing the absolute path into the
+    digest makes implementation_sha256 depend on the deployment directory, so a
+    validator cloning the public repo can never reproduce the published hash.
+    """
+    resolved_root = root.resolve() if root is not None else None
+    labelled: List[tuple[str, Path]] = []
+    for path in (p.resolve() for p in paths):
+        if resolved_root is not None and path.is_relative_to(resolved_root):
+            labelled.append((str(path.relative_to(resolved_root)), path))
+        else:
+            labelled.append((path.name, path))
+
     digest = hashlib.sha256()
-    for path in sorted((p.resolve() for p in paths), key=lambda p: str(p)):
-        digest.update(str(path).encode("utf-8"))
+    for label, path in sorted(labelled, key=lambda item: item[0]):
+        digest.update(label.encode("utf-8"))
         with path.open("rb") as handle:
             while True:
                 chunk = handle.read(1024 * 1024)
@@ -50,7 +64,7 @@ def build_local_model_manifest(
 ) -> Dict[str, Any]:
     """Build a serializable manifest for the miner's current implementation."""
     implementation_paths = [path.resolve() for path in implementation_files]
-    implementation_sha256 = _sha256_for_files(implementation_paths)
+    implementation_sha256 = _sha256_for_files(implementation_paths, root=repo_root)
     default_values = dict(defaults or {})
 
     manifest: Dict[str, Any] = {

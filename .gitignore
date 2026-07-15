@@ -1,0 +1,98 @@
+# =============================================================================
+# Poker44 miner .gitignore
+#
+# Policy (security + verifiable transparency):
+#   * PUBLISH the SERVING implementation code so the manifest's
+#     repo_url + repo_commit + implementation_files are independently
+#     verifiable (open_source=true, avoids the "opaque" transparency penalty):
+#       neurons/*.py, model/infer.py, model/d8_features.py,
+#       model/features_v2.py, model/poker44_miner.py, model/dataset.py,
+#       model/reward_fn.py, model/evaluate.py, model/poker44_ml/*.py,
+#       poker44/**, README, MODELCARD.md, requirements, ecosystem.config.js
+#   * PUBLISH the DATA: everything under hands_generator/ (benchmark release
+#     snapshots) is committed so the manifest's training_data_statement and
+#     data attestation are independently verifiable.
+#   * NEVER publish the trained MODEL (weights/artifacts/tuned threshold),
+#     the TRAINING folder/recipe, or local secrets.
+#
+# Rule of thumb: EVERYTHING is pushed - code and data - EXCEPT the model,
+# its artifacts, and the training folder/recipe (plus secrets/venvs/logs).
+# =============================================================================
+
+# --- local secrets / miner config (NEVER commit) ---
+.env
+.env.*
+!.env.example
+
+# --- virtualenvs ---
+miner_env
+miner_env/
+.venv/
+.venv312/
+venv/
+env/
+ENV/
+
+# =============================================================================
+# TRAINED MODEL WEIGHTS + ARTIFACTS  (never publish - the model itself)
+# =============================================================================
+model/artifacts/
+model/artifacts_backups/
+model/data_cache
+model/data_cache/
+models/
+# any serialized weights anywhere in the tree
+*.pkl
+*.joblib
+*.joblib.bak
+*.prefinal_bak
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.hdf5
+*.onnx
+*.pb
+*.safetensors
+*.bin
+*.model
+*.npz
+
+# =============================================================================
+# TRAINING FOLDER / RETRAIN KNOW-HOW  (never publish - the secret recipe)
+# =============================================================================
+training/
+model/train_*.py
+model/autopilot.py
+model/autopilot.log
+model/autopilot_history.jsonl
+model/variant.py
+fleet_retrain.py
+fleet_retrain.log
+fleet_retrain.cron.log
+.fleet_retrain_state.json
+.fleet_retrain.lock
+
+# --- local cache metadata (caches, not data - the data itself IS published) ---
+*_san_cache_meta.json
+_san_cache_meta.json
+
+# --- logs / caches / OS / editor ---
+logs/
+*.log
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+wandb/
+catboost_info/
+.idea/
+.vscode/
+.DS_Store
